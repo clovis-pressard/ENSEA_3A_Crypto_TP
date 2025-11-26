@@ -63,3 +63,17 @@ SHA-1
 96:9C:82:42:B4:BA:E4:23:AB:4D:89:36:45:33:40:99:47:82:EC:CE  
 
 
+### Question 2.2
+L'autorité de certification (CA) est unt entité qui valide l'identité numérique de sites web, d'addresses électroniques, d'entreprises ou d'individues.  
+Ces cette autorité qui fournis les clés pour lier lees clés publiques à l'identité des certifié.  
+
+### Question 2.3
+
+### Question 2.4
+
+### Question 2.5
+
+### Question 2.6
+
+
+## Exercice 3 : 
