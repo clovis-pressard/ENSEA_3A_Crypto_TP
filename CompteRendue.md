@@ -33,3 +33,33 @@ Cela permet d'éviter de force en testant toutes les solutions et en vérifiant 
 ## Exercice 2 : Analyse d'un certificat numérique
 
 ### Question 2.1
+— Émetteur : Hellenic Academic and Research Institutions CA  
+
+— Sujet : intranet.ensea.fr  
+
+— Période de validité (Not Before / Not After)  
+Pas avant : Tue, 26 Aug 2025 13:03:29 GMT  
+Pas après : Wed, 26 Aug 2026 13:03:29 GMT  
+
+— Clé publique et algorithme associé  
+
+Algorithme  
+Elliptic Curve  
+Taille de la clé  
+256  
+Valeur publique  
+04:9B:56:73:E0:42:7B:92:9C:52:67:43:12:66:D8:0D:1D:21:27:5B:C7:4B:3A:79:52:77:4B:EA:DE:55:6F:77:C9:FC:D3:C9:C5:E5:B4:6F:2B:DC:C1:7A:46:4E:FC:A9:44:50:00:F7:BC:92:92:9F:DB:F9:B3:3E:C9:91:90:55:FF  
+
+— Algorithme de signature  
+
+Algorithme de signature
+SHA-256 ECDSA  
+
+— Empreinte (Fingerprint)  
+
+SHA-256  
+11:F5:A6:09:E7:D7:87:28:F9:97:F7:C9:42:12:B8:24:96:A7:DD:F3:38:E5:29:9C:3D:6B:80:0F:E2:98:6B:98  
+SHA-1  
+96:9C:82:42:B4:BA:E4:23:AB:4D:89:36:45:33:40:99:47:82:EC:CE  
+
+

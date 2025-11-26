@@ -1,6 +1,8 @@
-from Crypto.Hash import MD5
-from Crypto.Hash import SHA1
-
+try:
+    from Crypto.Hash import MD5,SHA1
+except ModuleNotFoundError:
+    from Cryptodome.Hash import MD5,SHA1
+    
 testText=["ENSEA","eNSEA","eNSeA","EN5EA"]
 
 hach_MD5 = MD5.new()
