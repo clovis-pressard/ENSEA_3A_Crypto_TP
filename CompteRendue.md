@@ -75,9 +75,517 @@ Ces cette autorité qui fournis les clés pour lier lees clés publiques à l'id
 
 ### Question 2.6
 
-## Exercice 3 :
+# Exercice 3 : Cryptanalyse du chiffre de Vigenère
+### Question 3.1 — Calcul de l’indice de coïncidence (IC)
 
-## Exercice 4 : 
+En calculant l’indice de coïncidence sur le texte complet, on obtient :
+
+IC ≈ 0.045
+
+IC français naturel : 0.0778
+
+IC texte aléatoire : 0.0385
+
+Comme l’IC est entre les deux, cela indique un chiffrement polyalphabétique, typiquement Vigenère et non un chiffre de César.
+
+### Question 3.2 — Détermination de la longueur de la clé
+
+La méthode consiste à :
+
+Diviser le texte en sous-séquences (1 lettre tous les k caractères).
+
+Calculer l’IC de chaque sous-séquence.
+
+Prendre la valeur de k pour laquelle l’IC moyen ≈ 0.0778.
+
+Résultat :
+
+Pour k = 7, l’IC moyen est proche de celui d’un texte français.
+
+👉 Longueur de clé probable : 7
+
+### Question 3.3 — Détermination de la clé par analyse fréquentielle
+
+Pour k = 7, on isole les 7 sous-séquences et :
+
+on teste les 26 décalages possibles,
+
+on compare les fréquences obtenues avec celles du français,
+
+on minimise le chi-deux.
+
+Résultat :
+
+👉 Clé trouvée : ENSEAIS
+
+### Question 3.5 — Pourquoi l’IC est efficace contre Vigenère ?
+
+Parce que :
+
+Les textes en français ont un IC élevé (≈0.0778).
+
+Un texte chiffré avec clé longue → IC proche du hasard (≈0.0385).
+
+En choisissant k, puis en prenant les lettres tous les k caractères :
+
+chaque sous-séquence est un chiffre de César,
+
+leur IC remonte vers ≈0.0778.
+
+👉 L’IC permet donc de retrouver la longueur de clé, puis de casser Vigenère facilement.
+
+### Question 3.6 — Méthode de Kasiski
+
+Étapes :
+
+Rechercher des séquences répétées (ex : “ZWY”, “VWMW”…).
+
+Mesurer les distances entre leurs positions.
+
+Le PGCD de ces distances révèle la longueur de la clé.
+
+Résultat :
+
+👉 PGCD = 7, ce qui confirme la longueur de clé trouvée par IC.
+
+### Question 3.7 — Proposer une clé One-Time Pad
+
+Une clé OTP doit être :
+
+totalement aléatoire,
+
+aussi longue que le message,
+
+utilisée une seule fois.
+
+Exemple :
+
+GZMQAPTRXKLEUBFHODNCIWZYSJRMTQAVBNWPEKXQIDHLSUZ...
+
+### Question 3.8 — Inconvénient de cette clé
+
+Le One-Time Pad exige :
+
+une clé aussi longue que le message,
+
+une génération vraiment aléatoire,
+
+un partage sécurisé,
+
+une utilisation unique.
+
+👉 Le gros inconvénient est le stockage et la distribution des clés.
+
+### Question 3.9 — Peut-on réutiliser cette clé ?
+
+👉 Non, jamais.
+Sinon on obtient :
+
+C1⊕C2=M1⊕M2
+C1 ⊕ C2 = M1 ⊕ M2
+
+Ce qui permet de retrouver les messages.
+
+# Exercice 4 : Exploration de la blockchain Bitcoin
+## 4.4.1 — Structure d’un bloc
+Question 4.1 — Éléments principaux d’un bloc Bitcoin
+
+Block Header (80 octets)
+
+Liste des transactions
+
+Transaction coinbase
+
+Question 4.2 — Taille moyenne d'un bloc & limite
+
+Taille moyenne actuelle : 1.3 – 1.5 Mo
+
+Limite effective : 4 millions de weight units (SegWit)
+soit ≈ 2 Mo réels.
+
+Question 4.3 — Nombre de transactions par bloc
+
+En moyenne : 1 500 à 3 000
+
+Maximum possible : ~5 000 selon les tailles.
+
+## 4.4.2 — En-tête du bloc
+Question 4.4 — Champs du Block Header
+
+Version
+
+Previous Block Hash
+
+Merkle Root
+
+Timestamp
+
+Bits (difficulté)
+
+Nonce
+
+Question 4.5 — Rôle du Previous Block Hash
+
+Chaîne les blocs entre eux.
+
+Assure l’intégrité de la chaîne : impossible de modifier un bloc sans invalider tous les suivants.
+
+Question 4.6 — Rôle du Nonce
+
+Permet au mineur d’essayer des milliards de valeurs différentes.
+
+Objectif : trouver un hash inférieur à la cible de difficulté.
+
+## 4.4.3 — Processus de formation d’un bloc
+Question 4.7 — Étapes de création d’un bloc
+
+Collecte des transactions dans le mempool.
+
+Création du candidate block (coinbase + transactions).
+
+Construction du Merkle Root.
+
+Calcul du Proof-of-Work (nonce).
+
+Diffusion du bloc trouvé.
+
+Vérification par les nœuds.
+
+Ajout à la blockchain.
+
+Question 4.8 — Qu’est-ce que le minage ?
+
+Processus qui sécurise le réseau.
+
+Trouve le nonce valide.
+
+Ajoute un nouveau bloc.
+
+Donne une récompense au mineur.
+
+Question 4.9 — La difficulté
+
+Mesure la difficulté du PoW.
+
+Ajustée tous les 2016 blocs pour maintenir 10 minutes par bloc.
+
+Question 4.10 — Nombre de zéros dans le hash d’un bloc valide
+
+Au bloc ~924561 :
+
+👉 Environ 19–20 zéros hexadécimaux au début du hash.
+
+## 4.4.4 — Récompense & Halving
+Question 4.11 — Première récompense
+
+👉 50 BTC
+
+Question 4.12 — Particularité du bloc Genesis
+
+Récompense coinbase non dépensable
+
+Pas de bloc précédent
+
+Inclus en dur dans Bitcoin Core
+
+Question 4.13 — Message dans le Genesis
+
+“The Times 03/Jan/2009 Chancellor on brink of second bailout for banks”
+
+Question 4.14 — Premier halving
+
+👉 Bloc 210 000
+
+Question 4.15 — Nouvelle récompense après halving
+
+👉 25 BTC
+
+Question 4.16 — Intervalle entre halvings
+
+👉 210 000 blocs
+
+Question 4.17 — Durée d’un halving
+
+≈ 4 ans
+
+Question 4.18 — Nombre de halvings effectués (bloc 924561)
+
+👉 4 halvings
+
+Question 4.19 — Récompense actuelle
+
+👉 3.125 BTC
+
+Question 4.20 — Année du dernier bitcoin
+
+👉 Vers 2140
+
+Question 4.21 — Quantité max de bitcoins
+
+👉 21 millions
+
+## 4.4.5 — Garanties temporelles et consensus
+Question 4.22 — Temps cible entre deux blocs
+
+👉 10 minutes
+
+Question 4.23 — Maintien du temps moyen
+
+Grâce au réajustement de la difficulté tous les 2016 blocs.
+
+Question 4.24 — Ajustement de la difficulté
+
+👉 Tous les 2016 blocs
+
+Question 4.25 — Si la puissance double
+
+Les blocs arrivent trop vite
+
+→ difficulté doublée au prochain ajustement
+
+Question 4.26 — Puissance × ? pour ajouter un zéro en plus
+
+👉 × 16
+
+Question 4.27 — Pourquoi attendre plusieurs confirmations ?
+
+Pour éviter les forks temporaires.
+
+Pour empêcher le double spend.
+
+Pour renforcer la sécurité.
+
+Question 4.28 — Confirmations recommandées
+
+Petite transaction : 1–3
+
+Transaction importante : 6 confirmations
+
+Question 4.29 — Attaque des 51%
+
+Un acteur contrôle >50% du hashrate.
+
+Il peut :
+
+réorganiser la blockchain,
+
+retarder des transactions,
+
+effectuer un double spend.
+
+Il ne peut pas voler les bitcoins des autres.
+
+## 4.4.6 — Aspects cryptographiques
+Question 4.30 — Fonction de hachage
+
+👉 SHA-256 (double SHA-256)
+
+Question 4.31 — Taille d’un hash
+
+👉 256 bits (64 caractères hexadécimaux)
+
+Question 4.32 — Zone du hash de bloc
+
+👉 Seulement le block header (80 octets)
+
+Question 4.33 — Observations sur les hashs
+
+Format hexadécimal
+
+64 caractères
+
+Aléatoires
+
+Commencent par de nombreux zéros (difficulté)
+
+Question 4.34 — Proof-of-Work
+
+Trouver un nonce pour que :
+
+SHA256(SHA256(header))<Target
+SHA256(SHA256(header))<Target
+Question 4.35 — Condition mathématique
+Hash(header)<Target
+Hash(header)<Target
+Question 4.36 — Nombre moyen de tentatives
+
+Difficulté ≈ 7.5 × 10¹³
+
+👉 Environ 75 000 milliards de tentatives (7.5 × 10¹³).
+
+## 4.7.7 Analyse pratique
+
+1. Numéro du bloc : 926259
+2. Hash du bloc : 0000000000000000000188d22a47b90f1185be7888905943b55dacda227e22c5
+3. Hash du bloc précédent : 0000000000000000000011d12fb2cede5000f9e741dc8b054f98b1a279f90256
+4. Timestamp (date et heure) : 2025-12-03 09:00:26
+5. Nombre de transactions : 4,342
+6. Taille du bloc : 1.76 MB
+7. Difficulté :  149,301,205,959,699.90
+8. Nonce :  354,305,737
+9. Récompense totale du mineur (block reward + fees) : 3.133 BTC €250,336
+10. Pool de minage ayant trouvé ce bloc : SpiderPool
+
+## 4.4.8 Questions de synthèse
+Question 4.37 — Comment la structure en chaîne de blocs garantit l’immutabilité des transactions ?
+
+La blockchain Bitcoin est immuable grâce à trois mécanismes :
+
+Chaînage cryptographique :
+
+Chaque bloc contient le hash du bloc précédent dans son Previous Block Hash.
+
+Modifier une transaction modifie le hash du bloc → ce qui invalide tous les blocs suivants.
+
+Preuve de travail (Proof-of-Work) :
+
+Chaque bloc nécessite un énorme travail de calcul.
+
+Modifier un bloc ancien demanderait de refaire la preuve de travail de tous les blocs suivants, ce qui est pratiquement impossible.
+
+Consensus distribué :
+
+Le réseau accepte toujours la chaîne la plus longue (ou la plus cumulative en travail).
+
+Une chaîne falsifiée serait plus courte, donc rejetée.
+
+👉 Conclusion : La combinaison du chaînage, du PoW et du consensus rend les transactions passées pratiquement impossibles à modifier.
+
+Question 4.38 — Pourquoi Bitcoin est-il un système décentralisé ? Quels acteurs y participent ?
+
+Bitcoin est décentralisé car aucune entité unique ne contrôle :
+
+son émission monétaire,
+
+sa validation des transactions,
+
+l’évolution du protocole.
+
+Acteurs du réseau :
+
+Les nœuds (full nodes)
+Valident les blocs, appliquent les règles du protocole, stockent la blockchain.
+
+Les mineurs
+Construisent les blocs et effectuent le Proof-of-Work.
+
+Les utilisateurs / portefeuilles (wallets)
+Envoient et reçoivent des transactions.
+
+Les développeurs
+Participent à l’amélioration du protocole (Bitcoin Core).
+
+👉 La décentralisation garantit la résistance à la censure et le fonctionnement sans autorité centrale.
+
+Question 4.39 — Débit maximum théorique (TPS) de Bitcoin
+
+Données :
+
+Taille max d’un bloc ≈ 1 Mo à 2 Mo réels avec SegWit
+
+Temps entre blocs : 10 minutes = 600 s
+
+Taille moyenne d'une transaction : env. 250 à 500 octets (selon SegWit)
+
+Calcul :
+
+Ex : bloc de 2 Mo et tx de 400 octets
+
+Tx par bloc=2 000 000400=5000
+Tx par bloc=
+400
+2000000
+	​
+
+=5000
+TPS=5000600≈8.3 TPS
+TPS=
+600
+5000
+	​
+
+≈8.3TPS
+
+Donc :
+
+👉 Débit Bitcoin : ~5 à 10 TPS maximum
+
+Comparaison :
+
+Visa : 24 000 TPS en théorie, ~1700 TPS en pratique
+
+Bitcoin : ~7 TPS
+
+Bitcoin est donc des milliers de fois plus lent, car il privilégie la décentralisation et la sécurité à la performance.
+
+Question 4.40 — Implications environnementales du Proof-of-Work et alternatives
+Impact environnemental du Proof-of-Work :
+
+Très grande consommation électrique mondiale
+(hashrate → exahashes par seconde → fermes de minage).
+
+Déplacements d'énergie vers zones à bas coût (Islande, Texas, Sibérie…).
+
+Critiques sur l’empreinte carbone si l’électricité n’est pas verte.
+
+Arguments atténuants :
+
+Beaucoup de mineurs utilisent des énergies renouvelables ou excédentaires.
+
+Le minage valorise des surplus énergétiques autrement perdus (hydro, gaz torché…).
+
+Alternatives :
+
+Proof of Stake (PoS) :
+
+Consommation énergétique quasi nulle
+
+Validateurs sélectionnés selon leur mise (stake)
+
+Utilisé par : Ethereum (depuis 2022), Cardano, Polkadot…
+
+Autres alternatives :
+
+Proof-of-Authority
+
+Proof-of-Capacity
+
+Proof-of-Burn
+
+Hybrid PoW/PoS
+
+👉 Bitcoin reste en Proof-of-Work pour ses propriétés de sécurité et sa résistance à la centralisation.
+
+Question 4.41 — Analyse de l’évolution du hashrate total sur les 6 derniers mois
+
+(À adapter selon la date du TP : bloc ~924 561 = octobre/novembre 2025)
+
+Observation typique sur les explorateurs (mempool.space, blockchain.com) :
+
+Le hashrate suit une tendance générale à la hausse.
+
+Sur 6 mois, il augmente souvent de 15 à 25%, malgré quelques fluctuations.
+
+On observe des pics lors de la mise en service de nouvelles machines ASIC,
+et des baisses temporaires lors d’événements :
+
+migrations saisonnières de fermes de minage,
+
+variations du prix du Bitcoin,
+
+difficultés énergétiques dans certains pays.
+
+Conclusion :
+
+La tendance sur 6 mois est généralement haussière, ce qui indique :
+
+une confiance croissante des mineurs,
+
+une augmentation de la puissance de calcul mondiale,
+
+une sécurité renforcée du réseau.
+
+👉 Plus le hashrate augmente, plus la blockchain est difficile à attaquer.
 
 
 ## Exercice 5 :
