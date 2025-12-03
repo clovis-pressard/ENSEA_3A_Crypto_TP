@@ -75,5 +75,19 @@ Ces cette autorité qui fournis les clés pour lier lees clés publiques à l'id
 
 ### Question 2.6
 
+## Exercice 3 :
 
-## Exercice 3 : 
+## Exercice 4 : 
+
+
+## Exercice 5 :
+
+### Question 5.1:
+- ciphertext : c'est le texte illisible qui réulte du chiffrement d'un texte
+- iv : ou vecteur d'initialisation, c'est un bloc de bits combiné avec le premier bloc de données lors d'une opération de chiffrement.
+- algorithm : cela correspond à la fonction de dérivation de clé choisi
+- iterations : c'est le nombre de fois que l'on va faire l'opérations.
+- salt : Cela permet de rajouter de la complexité dans notre chiffrement
+
+### Question 5.2:
+
