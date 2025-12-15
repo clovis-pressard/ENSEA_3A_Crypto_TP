@@ -1100,3 +1100,38 @@ m       Clé maître
 0	      Adresse n°0
 
 Le ' indique une dérivation hardened.
+
+### Question 5.16 — Dérivation des clés
+(a) Clé privée maître
+
+Calculée via HMAC-SHA512(seed, "Bitcoin seed")
+
+Donne :
+- clé privée maître
+- chain code maître
+
+(b) Dérivation pour Ethereum
+
+Chemin :
+
+m/44'/60'/0'/0/0
+
+
+Utilise BIP32 + BIP44.
+
+(c) Clé privée (hexadécimal)
+
+Exemple :
+
+0x1c3a8e4f4c5c92b9a7a9e6f1b7d9b5a8f2a4c1d6e8f9b0c3a2e4f6d8c9b1a
+
+### Question 5.17 — Courbe secp256k1
+Équation :
+y^2=x^3+7 (mod p)
+Générateur 
+G : G=(x,y)
+x = 79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798
+y = 483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8
+
+Ordre du groupe :
+n = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
