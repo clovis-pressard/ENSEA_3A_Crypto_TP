@@ -68,12 +68,30 @@ L'autorité de certification (CA) est unt entité qui valide l'identité numéri
 Ces cette autorité qui fournis les clés pour lier lees clés publiques à l'identité des certifié.  
 
 ### Question 2.3
+La chaîne de certificat aussi appelé chaîne de confiance, cela correspond à une multitude de certificat permettant d'établir la confiance dans un certificat donné.
+
+<br><figure style="text-align: center;">
+  <img src="doc/chaineCertificat.png" alt="Chaine de certificat">
+  <br></br><figcaption><strong>Figure 1 :</strong> Chaine de certificat</figcaption>
+</figure></br>
 
 ### Question 2.4
+Si un certificat est révoqué alors la certification est invalidé avant sa date d'expiration.  
+> Pour vérifier la révocation:  
+> - OSCP (Online Certificate Staus Protocol):  
+>   Fournis les une requête en temps réel.
+> - CRL  (Certificate Revocation List):  
+>   Donne la liste signé publiée périodiquement, contient aussi les numéros de série révoqués.
 
-### Question 2.5
+
+### Question 2.5  
+1) Subject Alternative Name:  
+  C'est la liste des identités valides du certificat
+2) Key Usage:  
+  Spécifie les opérations cryptographiques autorisées
 
 ### Question 2.6
+Un certificat auto-signé est un certificat signé avec sa propre clé privée.
 
 # Exercice 3 : Cryptanalyse du chiffre de Vigenère
 ### Question 3.1 — Calcul de l’indice de coïncidence (IC)
