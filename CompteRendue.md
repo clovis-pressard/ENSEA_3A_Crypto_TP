@@ -587,3 +587,242 @@ une sécurité renforcée du réseau.
 
 ### Question 5.2:
 
+
+## Exercice 5.4 — Analyse du code source
+### Question 5.3 — Algorithme de chiffrement symétrique utilisé par Metamask
+
+En consultant le code source de Metamask (GitHub : metamask/metamask-extension), on trouve :
+
+Dans le fichier :
+app/scripts/lib/encryption.js
+ou selon les versions :
+packages/obs-store/lib/encryptor.js
+
+On observe que Metamask utilise :
+
+-> AES-256-GCM (AES en mode Galois/Counter Mode)
+
+Avec :
+
+clé de 32 octets (256 bits) dérivée par PBKDF2
+
+iv de 16 octets
+
+tag d’authentification (128 bits) fourni par GCM
+
+C’est confirmé dans les fonctions comme :
+
+const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+
+
+ou encore dans les versions récentes :
+
+window.crypto.subtle.encrypt(
+  { name: "AES-GCM", iv: iv },
+  key,
+  data
+);
+
+### Question 5.4 — Différence entre AES-CBC, AES-GCM et AES-CTR
+Voici les trois modes expliqués clairement :
+#### AES-CBC (Cipher Block Chaining)
+
+Fonctionne par blocs de 16 octets.
+
+Chaque bloc est XORé avec le bloc précédent (ou IV pour le 1er).
+
+Sensible aux attaques si utilisé sans padding et sans intégrité (bitflipping possible).
+
+Ne fournit pas d’authentification.
+
+-> Avantage : simple, historique.
+-> Problème : vulnérable aux attaques de type padding oracle.
+
+#### AES-CTR (Counter Mode)
+
+Transforme AES en stream cipher.
+
+Génère un flux pseudo-aléatoire en chiffrant un compteur.
+
+Très rapide, parallélisable.
+
+Ne fournit pas d’intégrité, juste la confidentialité.
+
+-> Avantage : ultra performant.
+-> Problème : modification des bits du ciphertext possible sans détection.
+
+#### AES-GCM (Galois Counter Mode)
+
+Combinaison de CTR + un mécanisme d’authentification (Galois MAC).
+
+Chiffrement + authenticité + intégrité.
+
+Résiste aux attaques de type malleabilité.
+
+Produits un tag d’authentification (auth tag).
+
+-> Avantage : chiffrement authentifié (AEAD).
+-> Problème : nécessite un IV unique (sinon sécurité cassée).
+
+#### Quel mode utilise Metamask et pourquoi ?
+
+Metamask utilise :
+
+-> AES-256-GCM
+
+Pourquoi ce choix ?
+
+Sécurité moderne :
+GCM protège contre :
+
+altération du ciphertext,
+
+bitflipping,
+
+padding oracle.
+→ CBC et CTR ne le font pas.
+
+Authentification intégrée (AEAD) :
+Le tag MAC garantit que les données n’ont pas été modifiées.
+
+Performance :
+GCM est très rapide et optimisé matériellement (AES-NI dans les CPU Intel/AMD).
+
+Standard actuel :
+GCM est recommandé dans la plupart des implémentations cryptographiques modernes (TLS 1.2/1.3, OpenSSH, GCP, AWS…).
+
+-> Conclusion :
+Metamask utilise AES-GCM car c’est le mode le plus sûr pour stocker une clé privée dans un navigateur, en fournissant chiffrement + intégrité + authentification, ce que CBC et CTR ne garantissent pas.
+
+### Question 5.5 — Processus complet de déchiffrement dans MetaMask
+
+Le processus décrit ici correspond au fonctionnement réel de Metamask (code source encryptor.js, encryption.ts et API WebCrypto).
+
+#### (a) Entrées nécessaires
+
+Pour déchiffrer les données Metamask, il faut :
+
+Le mot de passe utilisateur
+→ utilisé comme secret de départ pour dériver la clé.
+
+Le salt (Base64 → 32 octets)
+→ utilisé pour PBKDF2.
+
+Le nombre d’itérations (ex: 600 000)
+→ renforce PBKDF2 contre le bruteforce.
+
+L’IV (Initialisation Vector, Base64 → 16 octets)
+→ nécessaire pour AES-GCM.
+
+Le ciphertext (Base64)
+→ données chiffrées contenant :
+
+la seed phrase,
+
+ou les comptes HD,
+
+ou les clés privées.
+
+#### (b) Étapes de dérivation de la clé
+
+MetaMask utilise PBKDF2 + SHA-256 pour dériver la clé AES depuis le mot de passe.
+
+Voici les étapes :
+
+Convertir le mot de passe en UTF-8 byte array.
+
+Importer ce mot de passe dans WebCrypto comme clé PBKDF2 :
+
+crypto.subtle.importKey("raw", passBytes, { name: "PBKDF2" }, false, ["deriveKey"])
+
+
+Appliquer PBKDF2 avec :
+
+salt (32 octets),
+
+600 000 itérations,
+
+HMAC-SHA256.
+
+En sortie, obtenir une clé AES :
+AES-GCM 256 bits (clé de 32 octets).
+
+Côté code, cela ressemble à :
+
+crypto.subtle.deriveKey(
+  {
+    name: "PBKDF2",
+    salt: saltBytes,
+    iterations: 600000,
+    hash: "SHA-256",
+  },
+  baseKey,
+  { name: "AES-GCM", length: 256 },
+  false,
+  ["decrypt"]
+);
+
+#### (c) Algorithme de déchiffrement
+
+MetaMask utilise :
+
+👉 AES-256-GCM
+
+Le déchiffrement s’effectue avec :
+
+la clé AES dérivée,
+
+l’IV (16 octets),
+
+le ciphertext (Base64 → bytes),
+
+le tag d’authentification (inclus automatiquement en fin de ciphertext).
+
+GCM fournit à la fois :
+
+confidentialité (CIphertext),
+
+intégrité & authenticité (Auth Tag).
+
+Exemple en WebCrypto :
+
+const plaintext = crypto.subtle.decrypt(
+  {
+    name: "AES-GCM",
+    iv: ivBytes,
+  },
+  aesKey,
+  ciphertextBytes
+);
+
+
+Si le tag d’authentification ne correspond pas → décryptage impossible (erreur).
+
+#### (d) Sorties obtenues
+
+Une fois le déchiffrement GCM réussi, on obtient :
+
+1. Les données en clair du wallet Metamask
+
+Selon la version et l’état du wallet :
+
+la seed phrase (12 ou 24 mots),
+
+ou un objet JSON contenant les comptes HD,
+
+ou les clés privées dérivées selon BIP-32 / BIP-44.
+
+2. Format final typique
+
+Un JSON ressemblant à :
+
+{
+  "mnemonic": "seed phrase ici ...",
+  "hdPath": "m/44'/60'/0'/0",
+  "accounts": [
+    {
+      "address": "0x...",
+      "privateKey": "0x..."
+    }
+  ]
+}
