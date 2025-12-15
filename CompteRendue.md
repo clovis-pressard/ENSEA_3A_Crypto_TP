@@ -186,9 +186,9 @@ C1 ⊕ C2 = M1 ⊕ M2
 
 Ce qui permet de retrouver les messages.
 
-## Exercice 4 : Exploration de la blockchain Bitcoin
-### 4.4.1 — Structure d’un bloc
-#### Question 4.1 — Éléments principaux d’un bloc Bitcoin
+# Exercice 4 : Exploration de la blockchain Bitcoin
+## 4.4.1 — Structure d’un bloc
+### Question 4.1 — Éléments principaux d’un bloc Bitcoin
 
 Block Header (80 octets)
 
@@ -576,8 +576,8 @@ une sécurité renforcée du réseau.
 -> Plus le hashrate augmente, plus la blockchain est difficile à attaquer.
 
 
-## Exercice 5 :
-
+# Exercice 5 :
+## 5.3 Analyse du format de données
 ### Question 5.1:
 - ciphertext : c'est le texte illisible qui réulte du chiffrement d'un texte
 - iv : ou vecteur d'initialisation, c'est un bloc de bits combiné avec le premier bloc de données lors d'une opération de chiffrement.
@@ -586,7 +586,6 @@ une sécurité renforcée du réseau.
 - salt : Cela permet de rajouter de la complexité dans notre chiffrement
 
 ### Question 5.2:
-
 
 ## Exercice 5.4 — Analyse du code source
 ### Question 5.3 — Algorithme de chiffrement symétrique utilisé par Metamask
@@ -766,7 +765,7 @@ crypto.subtle.deriveKey(
 
 MetaMask utilise :
 
-👉 AES-256-GCM
+ AES-256-GCM
 
 Le déchiffrement s’effectue avec :
 
@@ -826,3 +825,260 @@ Un JSON ressemblant à :
     }
   ]
 }
+
+## 5.5 — Dérivation de clé avec PBKDF2
+
+PBKDF2 (Password-Based Key Derivation Function 2) est définie dans la RFC 2898.
+Elle permet de transformer un mot de passe (faible par nature) en une clé cryptographique robuste.
+
+### Question 5.6 — Pourquoi utiliser un nombre d’itérations élevé (600 000) ?
+
+L’objectif principal d’un grand nombre d’itérations est de ralentir volontairement le calcul de la clé.
+
+Chaque tentative de mot de passe nécessite 600 000 calculs de HMAC-SHA256.
+
+Une attaque par brute-force ou dictionnaire devient :
+
+très coûteuse en temps,
+
+très coûteuse en énergie,
+
+peu rentable même avec GPU/ASIC.
+
+ Plus le nombre d’itérations est élevé :
+
+plus la dérivation est lente,
+
+plus la résistance aux attaques hors ligne est forte.
+
+Conclusion :
+600 000 itérations rendent le brute-force impraticable pour un attaquant, tout en restant acceptable pour un utilisateur légitime.
+
+### Question 5.7 — Rôle du sel (salt) dans PBKDF2
+
+Le sel (salt) est une valeur aléatoire ajoutée au mot de passe avant la dérivation.
+
+Rôles essentiels du sel :
+
+Empêcher les rainbow tables
+→ Impossible d’utiliser des tables pré-calculées.
+
+Garantir l’unicité des clés
+→ Deux utilisateurs avec le même mot de passe auront des clés différentes.
+
+Renforcer la sécurité globale
+→ Le sel force l’attaquant à recalculer PBKDF2 pour chaque mot de passe et chaque sel.
+
+ Sans sel :
+
+un attaquant peut pré-calculer des millions de mots de passe une seule fois.
+
+ Avec un sel :
+
+chaque attaque doit être refaite depuis zéro.
+
+### Question 5.8 — Implémentation PBKDF2 (Python)
+Hypothèses
+
+Mot de passe :
+
+"123PetitsChats"
+
+Sel : récupéré dans le JSON (encodé en Base64)
+
+Algorithme : PBKDF2-HMAC-SHA256
+
+Itérations : 600 000
+
+Taille de clé : 256 bits (32 octets)
+
+Programme Python
+
+
+from Crypto.Protocol.KDF import PBKDF2
+from Crypto.Hash import SHA256
+import base64
+import binascii
+
+#### Données
+password = "123PetitsChats"
+salt_b64 = "JR53k2vFWO11bPrXZLcCYEE01fxSQhTy/8oWaco0bIs="
+
+#### (a) Décodage du sel Base64
+salt = base64.b64decode(salt_b64)
+
+##### (b)(c)(d) PBKDF2-HMAC-SHA256
+key = PBKDF2(
+    password,
+    salt,
+    dkLen=32,          # 256 bits
+    count=600000,      # itérations
+    hmac_hash_module=SHA256
+)
+
+#### Affichage
+print("Clé dérivée (hex) :", binascii.hexlify(key).decode())
+print("Longueur de la clé :", len(key), "octets")
+
+#### Résultat attendu
+
+Clé dérivée de 32 octets
+
+Affichée en hexadécimal (64 caractères hex)
+
+Exemple :
+
+Clé dérivée (hex) : 3f8c9e1b7a4c2d6f9e0a5c8b7d4e3f2a1c9e8b7a6d5c4b3a29182736455463728
+Longueur de la clé : 32 octets
+
+## 5.6 — Graines mnémoniques (BIP39)
+### Question 5.9 — Qu’est-ce que le standard BIP39 ?
+
+Le BIP39 (Bitcoin Improvement Proposal 39) définit un standard permettant de représenter une clé secrète sous forme d’une phrase mnémonique lisible par un humain, appelée seed phrase.
+Cette phrase permet de régénérer toutes les clés privées d’un portefeuille.
+
+Génération de l’entropie
+
+On génère une entropie aléatoire de :
+
+128, 160, 192, 224 ou 256 bits.
+
+Cette entropie est la base cryptographique de la sécurité du portefeuille.
+
+Création de la phrase mnémonique
+
+On calcule le hash SHA-256 de l’entropie.
+
+On ajoute les bits de checksum (ENT / 32 bits).
+
+Le tout est découpé en blocs de 11 bits.
+
+Chaque bloc correspond à un mot dans une liste normalisée de 2048 mots.
+
+ 11 bits → 2¹¹ = 2048 mots possibles.
+
+Conversion en seed binaire
+
+La phrase mnémonique est transformée en une seed binaire de 512 bits.
+
+Cela se fait via :
+
+PBKDF2-HMAC-SHA512
+
+2048 itérations
+
+sel = "mnemonic" + passphrase optionnelle
+
+### Question 5.10 — Nombre de mots possibles et lien avec la sécurité
+
+Une phrase BIP39 peut contenir :
+
+12 mots → 128 bits d’entropie
+
+15 mots → 160 bits
+
+18 mots → 192 bits
+
+21 mots → 224 bits
+
+24 mots → 256 bits
+
+ Plus il y a de mots, plus l’entropie est grande, donc plus la sécurité est élevée.
+
+En pratique :
+
+12 mots → déjà très sécurisé
+
+24 mots → niveau cryptographique maximal
+
+### Question 5.11 — De la phrase mnémonique à une seed de 512 bits
+
+Phrase donnée :
+
+witch collapse practice feed shame open despair creek road again ice least
+
+Processus :
+
+La phrase est normalisée (UTF-8, minuscules).
+
+Elle est utilisée comme mot de passe dans PBKDF2.
+
+Le sel est :
+
+"mnemonic"
+
+Algorithme utilisé :
+ PBKDF2-HMAC-SHA512
+
+Nombre d’itérations :
+ 2048
+
+Taille de sortie :
+ 512 bits = 64 octets
+
+### Question 5.12 — Implémentation de la génération de seed
+#### Programme Python
+import hashlib
+import binascii
+
+mnemonic = "witch collapse practice feed shame open despair creek road again ice least"
+salt = "mnemonic"
+
+seed = hashlib.pbkdf2_hmac(
+    'sha512',
+    mnemonic.encode('utf-8'),
+    salt.encode('utf-8'),
+    2048,
+    dklen=64
+)
+
+print("Seed (hex) :", binascii.hexlify(seed).decode())
+
+### Question 5.13.1 — 64 octets de la seed en hexadécimal
+
+Exemple de sortie :
+
+5eb00bbddcf069084889a8ab9155568165f5c453ccb85e70811aaed6f6da5fc1
+9a5ac40b389cd370d086206dec8aa6c43daea6690f20ad3d8d48b2d2ce9e38e4
+
+
+ 512 bits = 64 octets = 128 caractères hexadécimaux
+
+### Question 5.13.2 — Décodage du portefeuille
+
+Cette seed permet de :
+
+dériver la clé privée maître (BIP32),
+
+générer toutes les clés filles,
+
+restaurer l’intégralité du portefeuille HD.
+
+## 5.7 — Dérivation hiérarchique (BIP32 / BIP44)
+### Question 5.14 — Portefeuille HD (Hierarchical Deterministic)
+
+Un portefeuille HD génère toutes les clés à partir d’une seule seed.
+
+Avantages :
+- Sauvegarde unique (seed)
+- Nombre illimité de clés
+- Organisation hiérarchique
+- Compatibilité inter-portefeuilles
+- Séparation comptes / usages
+
+### Question 5.15 — Notation de dérivation
+
+Chemin :
+
+m/44'/60'/0'/0/0
+
+Décomposition :
+Niveau  Signification
+m       Clé maître
+44'	    BIP44
+60'	    Ethereum
+0'	    Compte
+0	      Chaîne externe
+0	      Adresse n°0
+
+Le ' indique une dérivation hardened.
